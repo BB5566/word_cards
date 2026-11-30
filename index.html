@@ -438,8 +438,8 @@
         align-items: center;
         gap: var(--space-1);
         font-size: var(--font-size-xs);
-        font-weight: 500;
-        color: var(--color-text-muted);
+        font-weight: 600;
+        color: var(--color-text-secondary);
         line-height: var(--line-height-tight);
       }
 
@@ -525,9 +525,9 @@
 
       /* 手機版改為單欄，擴大橫向閱讀空間與點擊區域 */
       @media (max-width: 639.98px) {
-        main.container {
-          padding-top: var(--space-3);
-          padding-bottom: var(--space-3);
+        /* 手機已有卡片底部提示，隱藏頂部重複的操作說明以節省直立空間 */
+        .instruction-alert {
+          display: none;
         }
         .col-custom {
           flex: 0 0 100%;
@@ -535,8 +535,8 @@
           padding: var(--space-1) var(--space-2);
         }
         .box {
-          height: 136px; /* 縮減單欄卡片高度，首屏可同時閱覽 2-3 張卡片 */
-          min-height: 136px;
+          height: 128px; /* 縮減單欄卡片高度，首屏可同時閱覽更多卡片 */
+          min-height: 128px;
         }
         .front,
         .back {
@@ -581,10 +581,10 @@
   </head>
 
   <body>
-    <header class="app-header py-4 text-center">
+    <header class="app-header py-3 py-md-4 text-center">
       <div class="container">
         <h1 class="app-title mb-2">單字翻轉卡</h1>
-        <p class="app-subtitle mb-3">互動式單字記憶卡片</p>
+        <p class="app-subtitle mb-2 mb-md-3">互動式單字記憶卡片</p>
         <div class="instruction-alert alert alert-secondary text-center mb-0 px-3 py-2" role="status">
           <span aria-hidden="true">💡</span>
           <span>點擊卡片翻轉<span class="d-none d-md-inline">（支援鍵盤 <kbd>Tab</kbd> 與 <kbd>Enter</kbd> / <kbd>Space</kbd> 鍵操作）</span></span>
@@ -592,7 +592,7 @@
       </div>
     </header>
 
-    <main class="container py-4" id="main-content">
+    <main class="container py-3 py-md-4" id="main-content">
       <div class="row my-row" role="region" aria-label="單字卡清單">
         <!-- 卡片將在此動態生成 -->
       </div>
