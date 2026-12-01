@@ -752,32 +752,41 @@
             setSpeechUnavailable();
             return;
           }
-          const voice = getEnglishVoice();
-          if (!voice) {
-            setSpeechUnavailable();
-            return;
-          }
           const u = new SpeechSynthesisUtterance(word);
           u.lang = "en-US";
-          u.voice = voice;
+          const voice = getEnglishVoice();
+          if (voice) {
+            u.voice = voice;
+          }
           speechSynthesis.cancel();
           speechSynthesis.speak(u);
         }
 
-        // 語音清單可能非同步載入，載入後恢復按鈕可用狀態
-        if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
-          speechSynthesis.addEventListener("voiceschanged", function () {
-            if (!getEnglishVoice()) return;
-            myRow.find(".speaker-btn").each(function () {
-              const $btn = $(this);
-              $btn
-                .prop("disabled", false)
-                .attr("title", $btn.data("speech-title") || "點擊聽發音（不會翻轉卡片）")
-                .attr("aria-label", $btn.data("speech-label") || "發音");
-            });
+        // 語音清單可能非同步載入，載入後只恢復曾被停用的按鈕
+        function restoreSpeechButtons() {
+          myRow.find(".speaker-btn").each(function () {
+            const $btn = $(this);
+            if (typeof $btn.data("speech-label") !== "string") return;
+            $btn
+              .prop("disabled", false)
+              .attr("title", $btn.data("speech-title") || "點擊聽發音（不會翻轉卡片）")
+              .attr("aria-label", $btn.data("speech-label"));
           });
-        } else {
+        }
+
+        if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
           setSpeechUnavailable();
+        } else {
+          const onVoicesChanged = function () {
+            if (!getEnglishVoice()) return;
+            restoreSpeechButtons();
+          };
+          // 舊版 Safari 的 speechSynthesis 可能不是 EventTarget
+          if (typeof speechSynthesis.addEventListener === "function") {
+            speechSynthesis.addEventListener("voiceschanged", onVoicesChanged);
+          } else {
+            speechSynthesis.onvoiceschanged = onVoicesChanged;
+          }
         }
 
         // 綁定發音按鈕點擊與觸控事件，阻止冒泡以避免翻轉卡片
