@@ -8,7 +8,6 @@
     <link rel="icon" href="data:,">
     <!-- 預先連線以加快載入資源 -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
     <!-- 載入 Bootstrap 5 CSS -->
     <link
       rel="stylesheet"
@@ -604,22 +603,6 @@
       </div>
     </footer>
 
-    <!-- 載入 Bootstrap 5 JS -->
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"
-      integrity="sha512-7Pi/otdlbbCR+LnW+F7PwFcSDJOuUJB3OxtEHbg4vSMvzvJjde4Po1v4BR9Gdc9aXNUNFVUY+SK51wWT8WF0Gg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    ></script>
-
-    <!-- 載入 jQuery -->
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
-      integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    ></script>
-
     <script src="./data/data.js"></script>
     <script>
       function esc(str) {
@@ -631,8 +614,8 @@
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
       }
-      $(document).ready(function () {
-        const myRow = $(".my-row");
+      document.addEventListener("DOMContentLoaded", function () {
+        const myRow = document.querySelector(".my-row");
         const wordData = typeof data !== "undefined" ? data : [];
         // 預設的背景圖片陣列
         const backgroundImages = [
@@ -645,7 +628,7 @@
           const posHtml = value.pos
             ? `<span class="pos-tag">${esc(value.pos)}</span>`
             : "";
-          let tmpText = `
+          const tmpText = `
                 <div class="col-custom">
                     <div class="box">
                         <div class="card-inner" role="button" tabindex="0" aria-pressed="false" aria-label="單字卡：${esc(value.word)}（未翻面）" data-meaning="${esc(value.meaning_zh) || 'N/A'}" data-example-en="${esc(value.example_en) || 'N/A'}" data-example-zh="${esc(value.example_zh) || 'N/A'}">
@@ -699,35 +682,32 @@
                     </div>
                 </div>
                 `;
-          myRow.append(tmpText);
+          myRow.insertAdjacentHTML("beforeend", tmpText);
         });
 
         // 翻轉卡片函式與無障礙狀態更新
-        function toggleCard($card) {
-          const isFlipped = $card.toggleClass("flipped").hasClass("flipped");
-          const $front = $card.find(".front");
-          const $back = $card.find(".back");
-          $card.attr("aria-pressed", isFlipped ? "true" : "false");
-          const word = $card.find(".word").text();
-          if (isFlipped) {
+        function toggleCard(card) {
+          const isFlipped = card.classList.toggle("flipped");
+          const front = card.querySelector(".front");
+          const back = card.querySelector(".back");
+          card.setAttribute("aria-pressed", isFlipped ? "true" : "false");
+          const word = card.querySelector(".word").textContent;
+          if (isFlipped && back.dataset.bgUrl && !back.dataset.bgLoaded) {
             // 懶載入背景圖片
-            if ($back.length && $back.data("bg-url") && !$back.data("bg-loaded")) {
-              $back.css("background-image", `url('${$back.data("bg-url")}')`);
-              $back.data("bg-loaded", true);
-            }
+            back.style.backgroundImage = `url('${back.dataset.bgUrl}')`;
+            back.dataset.bgLoaded = "true";
           }
-          $front.attr("aria-hidden", isFlipped ? "true" : "false");
-          $back.attr("aria-hidden", isFlipped ? "false" : "true");
-          $card.attr("aria-label", `單字卡：${word}（${isFlipped ? "已翻面" : "未翻面"}）`);
+          front.setAttribute("aria-hidden", isFlipped ? "true" : "false");
+          back.setAttribute("aria-hidden", isFlipped ? "false" : "true");
+          card.setAttribute("aria-label", `單字卡：${word}（${isFlipped ? "已翻面" : "未翻面"}）`);
         }
 
         // 不支援發音時停用按鈕並提示
         function setSpeechUnavailable() {
-          myRow.find(".speaker-btn").each(function () {
-            $(this)
-              .prop("disabled", true)
-              .attr("title", "此瀏覽器不支援發音")
-              .attr("aria-label", "此瀏覽器不支援發音");
+          myRow.querySelectorAll(".speaker-btn").forEach(function (btn) {
+            btn.disabled = true;
+            btn.setAttribute("title", "此瀏覽器不支援發音");
+            btn.setAttribute("aria-label", "此瀏覽器不支援發音");
           });
         }
 
@@ -748,31 +728,38 @@
           setSpeechUnavailable();
         }
 
-        // 綁定發音按鈕點擊事件（僅 click，滑動手勢不會誤觸）
-        myRow.on("click", ".speaker-btn", function (e) {
-          e.preventDefault();
-          speak($(this).closest(".box").find(".word").text());
-        });
+        function isActivationKey(e) {
+          return e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32;
+        }
 
-        // 綁定發音按鈕鍵盤事件，阻止冒泡以避免翻轉卡片
-        myRow.on("keydown", ".speaker-btn", function (e) {
-          if (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32) {
+        // 事件委派：點擊發音按鈕只發音，點擊卡片則翻轉
+        myRow.addEventListener("click", function (e) {
+          const speakerBtn = e.target.closest(".speaker-btn");
+          if (speakerBtn) {
             e.preventDefault();
-            e.stopImmediatePropagation();
-            speak($(this).closest(".box").find(".word").text());
+            speak(speakerBtn.closest(".box").querySelector(".word").textContent);
+            return;
+          }
+          const card = e.target.closest(".card-inner");
+          if (card) {
+            toggleCard(card);
           }
         });
 
-        // 綁定點擊事件：點擊卡片翻轉
-        myRow.on("click", ".card-inner", function (e) {
-          toggleCard($(this));
-        });
-
-        // 綁定鍵盤事件：Enter 或 Space 鍵翻轉卡片
-        myRow.on("keydown", ".card-inner", function (e) {
-          if (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32) {
+        // 事件委派：Enter 或 Space 翻轉卡片，發音按鈕則只觸發發音
+        myRow.addEventListener("keydown", function (e) {
+          if (!isActivationKey(e)) return;
+          const speakerBtn = e.target.closest(".speaker-btn");
+          if (speakerBtn) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            speak(speakerBtn.closest(".box").querySelector(".word").textContent);
+            return;
+          }
+          const card = e.target.closest(".card-inner");
+          if (card) {
             e.preventDefault(); // 防止按 Space 時頁面向下滾動
-            toggleCard($(this));
+            toggleCard(card);
           }
         });
       });
