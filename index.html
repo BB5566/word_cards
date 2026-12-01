@@ -751,11 +751,9 @@
           setSpeechUnavailable();
         }
 
-        // 綁定發音按鈕點擊與觸控事件，阻止冒泡以避免翻轉卡片
-        myRow.on("click touchend", ".speaker-btn", function (e) {
+        // 綁定發音按鈕點擊事件（僅 click，滑動手勢不會誤觸）
+        myRow.on("click", ".speaker-btn", function (e) {
           e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation();
           speak($(this).closest(".box").find(".word").text());
         });
 
