@@ -648,7 +648,7 @@
           let tmpText = `
                 <div class="col-custom">
                     <div class="box">
-                        <div class="card-inner" role="group" tabindex="0" aria-pressed="false" aria-label="單字卡：${esc(value.word)}，點擊翻轉查看意思" data-meaning="${esc(value.meaning_zh) || 'N/A'}" data-example-en="${esc(value.example_en) || 'N/A'}" data-example-zh="${esc(value.example_zh) || 'N/A'}">
+                        <div class="card-inner" role="group" tabindex="0" aria-pressed="false" aria-label="單字卡：${esc(value.word)}（未翻面）" data-meaning="${esc(value.meaning_zh) || 'N/A'}" data-example-en="${esc(value.example_en) || 'N/A'}" data-example-zh="${esc(value.example_zh) || 'N/A'}">
                             <div class="front">
                                 <div class="card-top-bar">
                                     <span class="word-id">No. ${value.id}</span>
@@ -670,7 +670,7 @@
                                     <span>點擊查看釋義</span>
                                 </span>
                             </div>
-                            <div class="back" data-bg-url="${bgUrl}">
+                            <div class="back" aria-hidden="true" data-bg-url="${bgUrl}">
                                 <div class="card-top-bar">
                                     <span class="word-id word-id-back">No. ${value.id}</span>
                                 </div>
@@ -705,23 +705,20 @@
         // 翻轉卡片函式與無障礙狀態更新
         function toggleCard($card) {
           const isFlipped = $card.toggleClass("flipped").hasClass("flipped");
+          const $front = $card.find(".front");
+          const $back = $card.find(".back");
           $card.attr("aria-pressed", isFlipped ? "true" : "false");
           const word = $card.find(".word").text();
           if (isFlipped) {
             // 懶載入背景圖片
-            const $back = $card.find(".back");
             if ($back.length && $back.data("bg-url") && !$back.data("bg-loaded")) {
               $back.css("background-image", `url('${$back.data("bg-url")}')`);
               $back.data("bg-loaded", true);
             }
-
-            const meaning = $card.data("meaning");
-            const exEn = $card.data("example-en");
-            const exZh = $card.data("example-zh");
-            $card.attr("aria-label", `單字卡：${word}（已翻至背面）。意思：${meaning}。例句：${exEn}。翻譯：${exZh}。點擊翻回正面`);
-          } else {
-            $card.attr("aria-label", `單字卡：${word}，點擊翻轉查看意思`);
           }
+          $front.attr("aria-hidden", isFlipped ? "true" : "false");
+          $back.attr("aria-hidden", isFlipped ? "false" : "true");
+          $card.attr("aria-label", `單字卡：${word}（${isFlipped ? "已翻面" : "未翻面"}）`);
         }
 
         // 不支援發音時停用按鈕並提示
