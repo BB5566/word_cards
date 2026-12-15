@@ -541,8 +541,23 @@
           max-width: 100%;
           padding: var(--space-1) var(--space-2);
         }
+        /* 卡片高度改由背面內容決定，長例句不會再被固定 128px 裁切 */
         .box {
-          height: 128px; /* 縮減單欄卡片高度，首屏可同時閱覽更多卡片 */
+          height: auto;
+          min-height: 128px;
+        }
+        .card-inner {
+          height: auto;
+        }
+        /* 正面仍絕對定位，改用上下貼齊撐滿卡片高度 */
+        .front {
+          height: auto;
+        }
+        /* 背面留在版面流程中撐開卡片高度 */
+        .back {
+          position: relative;
+          inset: auto;
+          height: auto;
           min-height: 128px;
         }
         .front,
