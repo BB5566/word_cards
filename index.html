@@ -771,6 +771,7 @@
 
         // 事件委派：Enter 或 Space 翻轉卡片，發音按鈕則只觸發發音
         myRow.addEventListener("keydown", function (e) {
+          if (e.repeat) return;
           if (!isActivationKey(e)) return;
           const speakerBtn = e.target.closest(".speaker-btn");
           if (speakerBtn) {
