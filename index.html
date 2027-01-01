@@ -641,7 +641,26 @@
       }
       document.addEventListener("DOMContentLoaded", function () {
         const myRow = document.querySelector(".my-row");
-        const wordData = typeof data !== "undefined" ? data : [];
+        const wordData = typeof data !== "undefined" ? data : null;
+        if (!Array.isArray(wordData) || wordData.length === 0) {
+          let reason = "data 是空陣列";
+          if (typeof data === "undefined") {
+            reason = "data 未定義（data/data.js 載入失敗或語法錯誤）";
+          } else if (!Array.isArray(wordData)) {
+            reason = "data 不是陣列";
+          }
+          console.error("單字資料載入失敗：" + reason);
+          myRow.innerHTML = `
+            <div class="col-12 text-center" role="alert">
+              <p class="mb-3">單字資料載入失敗，請重新整理</p>
+              <button type="button" class="btn btn-primary reload-btn">重新載入</button>
+            </div>
+          `;
+          myRow.querySelector(".reload-btn").addEventListener("click", function () {
+            location.reload();
+          });
+          return;
+        }
         // 預設的背景圖片陣列
         const backgroundImages = [
           "img/no1.png", // no.1
