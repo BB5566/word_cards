@@ -780,20 +780,18 @@
 
         // 事件委派：Enter 或 Space 翻轉卡片，發音按鈕則只觸發發音
         myRow.addEventListener("keydown", function (e) {
-          if (e.repeat) return;
           if (!isActivationKey(e)) return;
           const speakerBtn = e.target.closest(".speaker-btn");
+          const card = speakerBtn ? null : e.target.closest(".card-inner");
+          if (!speakerBtn && !card) return;
+          e.preventDefault(); // 含長按重複事件，避免捲動或觸發瀏覽器預設點擊
+          if (e.repeat) return;
           if (speakerBtn) {
-            e.preventDefault();
             e.stopImmediatePropagation();
             speak(speakerBtn.closest(".box").querySelector(".word").textContent);
             return;
           }
-          const card = e.target.closest(".card-inner");
-          if (card) {
-            e.preventDefault(); // 防止按 Space 時頁面向下滾動
-            toggleCard(card);
-          }
+          toggleCard(card);
         });
       });
     </script>
